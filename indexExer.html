@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Exercícios JavaScript - Entrada pelo Usuário</title>
+  <style>
+    .bloco { margin-bottom: 32px; border: 1px solid #ccc; padding: 16px; }
+    .bloco h2 { margin-top: 0; }
+    label, input, select { margin-bottom: 8px; display: block; }
+    table { margin-top:8px; border-collapse:collapse; }
+    th, td { border:1px solid #aaa; padding:4px 8px;}
+  </style>
+</head>
+<body>
+
+  <h1>Exercícios de JavaScript - Entrada pelo Usuário</h1>
+
+  <div class="bloco" id="bloco1">
+    <h2>Exercício 1</h2>
+    <p>Digite altura e sexo (M/F) de 15 pessoas:</p>
+    <form id="form1"></form>
+    <button onclick="calcExer1()">Calcular</button>
+    <div id="exer1"></div>
+  </div>
+
+  <div class="bloco" id="bloco2">
+    <h2>Exercício 2</h2>
+    <p>Idade e opinião (3=Ótimo; 2=Bom; 1=Regular) de 15 espectadores:</p>
+    <form id="form2"></form>
+    <button onclick="calcExer2()">Calcular</button>
+    <div id="exer2"></div>
+  </div>
+
+  <div class="bloco" id="bloco3">
+    <h2>Exercício 3</h2>
+    <p>Digite 10 números:</p>
+    <form id="form3"></form>
+    <button onclick="calcExer3()">Calcular</button>
+    <div id="exer3"></div>
+  </div>
+
+  <div class="bloco" id="bloco6">
+    <h2>Exercício 6</h2>
+    <p>Digite o salário de um colaborador:</p>
+    <input type="number" id="salario6" required>
+    <button onclick="calcExer6()">Calcular</button>
+    <div id="exer6"></div>
+  </div>
+
+  <div class="bloco" id="bloco7">
+    <h2>Exercício 7</h2>
+    <p>Digite uma data no formato dd/mm/aaaa:</p>
+    <input type="text" id="data7" placeholder="22/04/1983" required>
+    <button onclick="calcExer7()">Converter</button>
+    <div id="exer7"></div>
+  </div>
+
+<script>
+  // Exercício 1: altura e sexo (15 pessoas)
+  let f1 = '';
+  for(let i=0; i<15; i++) {
+    f1 += `<label>Pessoa ${i+1}: Altura <input type="number" step="any" min="0" id="e1_a${i}" required> Sexo 
+    <select id="e1_s${i}"><option value="M">M</option><option value="F">F</option></select></label>`;
+  }
+  document.getElementById('form1').innerHTML = f1;
+
+  function calcExer1() {
+    let pessoas = [];
+    for(let i=0;i<15;i++) {
+      let altura = parseFloat(document.getElementById(`e1_a${i}`).value);
+      let sexo = document.getElementById(`e1_s${i}`).value;
+      pessoas.push({altura, sexo});
+    }
+    let alturas = pessoas.map(p=>p.altura);
+    let maior = Math.max(...alturas), menor = Math.min(...alturas);
+    let mulheres = pessoas.filter(p=>p.sexo==='F');
+    let mediaMulheres = mulheres.reduce((acc,p)=>acc+p.altura,0)/mulheres.length;
+    let numHomens = pessoas.filter(p=>p.sexo==='M').length;
+    document.getElementById('exer1').innerHTML =
+      `<p>Maior altura: ${maior.toFixed(2)}<br>
+         Menor altura: ${menor.toFixed(2)}<br>
+         Média altura mulheres: ${mediaMulheres.toFixed(2)}<br>
+         Número de homens: ${numHomens}</p>`;
+  }
+
+  // Exercício 2: idade/opinião (15 pessoas)
+  let f2 = '';
+  for(let i=0; i<15; i++) {
+    f2 += `<label>Espectador ${i+1}: Idade <input type="number" min="0" id="e2_id${i}" required> Opinião 
+      <select id="e2_op${i}">
+        <option value="3">Ótimo</option>
+        <option value="2">Bom</option>
+        <option value="1">Regular</option>
+      </select></label>`;
+  }
+  document.getElementById('form2').innerHTML = f2;
+
+  function calcExer2() {
+    let espectadores = [];
+    for(let i=0;i<15;i++) {
+      let idade = Number(document.getElementById(`e2_id${i}`).value);
+      let opiniao = Number(document.getElementById(`e2_op${i}`).value);
+      espectadores.push({idade, opiniao});
+    }
+    let otimos = espectadores.filter(e=>e.opiniao===3);
+    let mediaIdadeOtimos = otimos.reduce((acc, e)=>acc+e.idade,0)/otimos.length || 0;
+    let regulares = espectadores.filter(e=>e.opiniao===1).length;
+    let bons = espectadores.filter(e=>e.opiniao===2).length;
+    let porcentagemBons = bons* 100 / espectadores.length;
+    document.getElementById('exer2').innerHTML =
+      `<p>Média idades (ótimo): ${otimos.length?mediaIdadeOtimos.toFixed(1):'-'}<br>
+         Qtd regular: ${regulares}<br>
+         % bom: ${porcentagemBons.toFixed(1)}%</p>`;
+  }
+
+  // Exercício 3: 10 números
+  let f3 = '';
+  for(let i=0; i<10; i++) {
+    f3 += `<label>Número ${i+1}: <input type="number" id="e3_n${i}" required></label>`;
+  }
+  document.getElementById('form3').innerHTML = f3;
+
+  function isPrimo(num) {
+    if(num<2) return false;
+    for(let i=2;i<=Math.sqrt(num);i++) if(num%i===0) return false;
+    return true;
+  }
+  function calcExer3() {
+    let nums = [];
+    for(let i=0;i<10;i++) {
+      nums.push(parseInt(document.getElementById(`e3_n${i}`).value));
+    }
+    let somaPares = nums.filter(n=>n%2===0).reduce((a,b)=>a+b,0);
+    let somaPrimos = nums.filter(isPrimo).reduce((a,b)=>a+b,0);
+    document.getElementById('exer3').innerHTML = 
+      `<p>Soma dos pares: ${somaPares}<br>Soma dos primos: ${somaPrimos}</p>`;
+  }
+
+  // Exercício 6: salário
+  function calcExer6() {
+    let salario = Number(document.getElementById('salario6').value);
+    let percentual;
+    if (salario <= 280) percentual = 20;
+    else if (salario <= 700) percentual = 15;
+    else if (salario <= 1500) percentual = 10;
+    else percentual = 5;
+    let aumento = salario * percentual / 100;
+    let novoSalario = salario + aumento;
+    document.getElementById('exer6').innerHTML =
+      `<p>Salário antigo: R$${salario.toFixed(2)}<br>
+         Percentual: ${percentual}%<br>
+         Aumento: R$${aumento.toFixed(2)}<br>
+         Novo salário: R$${novoSalario.toFixed(2)}</p>`;
+  }
+
+  // Exercício 7: data por extenso
+  function calcExer7() {
+    let data = document.getElementById('data7').value;
+    if(!/^\d{2}\/\d{2}\/\d{4}$/.test(data)) {
+      document.getElementById('exer7').innerHTML = "<span style='color:red'>Digite a data no formato dd/mm/aaaa</span>";
+      return;
+    }
+    let meses = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+    let partes = data.split('/');
+    let dia = partes[0];
+    let mes = meses[parseInt(partes[1],10)-1];
+    let ano = partes[2];
+    document.getElementById('exer7').innerHTML = `<p>${dia} de ${mes} de ${ano}</p>`;
+  }
+</script>
+</body>
+</html>
